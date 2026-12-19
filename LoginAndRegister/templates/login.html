@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход — MedSurvey{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-card card">
+        <div class="card-head">
+            <span class="eyebrow">Закрытый доступ</span>
+            <h1>Вход в систему</h1>
+            <p class="muted">Опросы доступны только по приглашению врача.</p>
+        </div>
+
+        <form method="post" class="form-stack">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert error">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {{ form.as_p }}
+            <button class="btn btn-primary btn-block" type="submit">Войти</button>
+        </form>
+
+        <div class="divider"><span>или</span></div>
+
+        <form method="post" action="/register" class="form-stack">
+            {% csrf_token %}
+            <label class="field-label" for="reg-code">Код регистрации</label>
+            <input class="input" id="reg-code" type="text" name="code" maxlength="6"
+                   placeholder="Например, A1B2C3" autocomplete="off" required>
+            <button class="btn btn-secondary btn-block" type="submit">Регистрация по коду</button>
+        </form>
+
+        <div class="auth-footer">
+            <a class="btn btn-ghost btn-block" href="/scan">Сканировать QR-код</a>
+        </div>
+    </div>
+
+    <aside class="auth-aside">
+        <span class="eyebrow light">MedSurvey</span>
+        <h2>Структурированные опросы для клинической практики</h2>
+        <p>Пациент проходит тесты в личном кабинете, а врач видит ответы и динамику в удобной панели.</p>
+        <ul class="feature-list">
+            <li>Доступ только по одноразовым кодам и QR</li>
+            <li>Пять тематических блоков опроса</li>
+            <li>Результаты с цветовой шкалой для врача</li>
+        </ul>
+    </aside>
+</section>
+{% endblock %}

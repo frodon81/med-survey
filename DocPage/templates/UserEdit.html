@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ SName }} {{ FName }} — MedSurvey{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <a class="back-link" href="/doctor">← К панели врача</a>
+        <h1>{{ SName }} {{ FName }}</h1>
+        <p class="muted">ID пациента: {{ id }}</p>
+    </div>
+</div>
+
+<section class="card table-card">
+    <div class="section-head">
+        <h2>История прохождения</h2>
+        <span class="muted">Баллы по пяти блокам опроса</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Дата прохождения</th>
+                    <th>Т1</th>
+                    <th>Т2</th>
+                    <th>Т3</th>
+                    <th>Т4</th>
+                    <th>Т5</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in data %}
+                    <tr>
+                        <td>{{ test.id }}</td>
+                        <td>{{ test.Date }}</td>
+                        {% for teste in test.ListOfAnswer %}
+                            <td>
+                                <span class="score {% if teste >= 5 and teste <= 8 %}score-green{% elif teste >= 9 and teste <= 12 %}score-yellow{% elif teste >= 13 and teste <= 15 %}score-red{% endif %}">
+                                    {{ teste }}
+                                </span>
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="empty">Пока нет результатов тестирования</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="legend">
+        <span><i class="dot score-green"></i> 5–8 баллов</span>
+        <span><i class="dot score-yellow"></i> 9–12 баллов</span>
+        <span><i class="dot score-red"></i> 13–15 баллов</span>
+    </div>
+</section>
+{% endblock %}

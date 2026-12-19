@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Коды приглашений — MedSurvey{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <a class="back-link" href="/doctor">← К панели врача</a>
+        <h1>Коды приглашений</h1>
+        <p class="muted">Покажите QR-код пациенту или передайте шестизначный код.</p>
+    </div>
+    <button class="btn btn-secondary no-print" type="button" onclick="window.print()">Печать</button>
+</div>
+
+<div class="qr-grid">
+    {% for code in codes %}
+        <div class="qr-card card">
+            <img src="{{ code.0 }}" alt="QR-код {{ code.1 }}" width="240" height="240">
+            <div class="qr-code">{{ code.1 }}</div>
+        </div>
+    {% empty %}
+        <div class="card empty">Коды не созданы</div>
+    {% endfor %}
+</div>
+{% endblock %}

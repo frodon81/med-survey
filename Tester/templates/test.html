@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} — MedSurvey{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Опрос</span>
+        <h1>{{ title }}</h1>
+        <p class="muted">Выберите один вариант ответа в каждом вопросе.</p>
+    </div>
+    <span class="pill">Блок {{ id|add:1 }} из {{ ListQ|length }}</span>
+</div>
+
+<nav class="steps" aria-label="Разделы опроса">
+    {% for num in ListQ %}
+        {% if num in CompleteList %}
+            <span class="step done" title="Пройдено">{{ forloop.counter }} ✓</span>
+        {% elif num == id|stringformat:"s" %}
+            <span class="step active" aria-current="step">{{ forloop.counter }}</span>
+        {% else %}
+            <a class="step" href="/test?id={{ num }}">{{ forloop.counter }}</a>
+        {% endif %}
+    {% endfor %}
+</nav>
+
+<form action="test?id={{ id }}" method="post" class="test-form">
+    {% csrf_token %}
+
+    {% for q in quest %}
+        <fieldset class="question card">
+            <legend>
+                <span class="q-num">{{ forloop.counter }}</span>
+                <span>{{ q.text }}</span>
+            </legend>
+            <div class="options">
+                {% for ans in q.options %}
+                    <label class="option">
+                        <input type="radio" name="{{ q.id }}" value="{{ ans.0 }}" required>
+                        <span class="option-text">{{ ans.1 }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </fieldset>
+    {% endfor %}
+
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Ответить и продолжить →</button>
+    </div>
+</form>
+{% endblock %}

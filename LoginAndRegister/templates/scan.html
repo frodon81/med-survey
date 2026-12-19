@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Сканер QR — MedSurvey{% endblock %}
+
+{% block extra_head %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <div class="card scanner-container">
+        <div class="card-head">
+            <span class="eyebrow">Регистрация</span>
+            <h1>Сканер QR-кодов</h1>
+            <p class="muted">Наведите камеру на код из письма или с экрана врача.</p>
+        </div>
+
+        <div id="reader"></div>
+
+        <form id="qr-form" action="/register" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="code" id="qr-code-input">
+        </form>
+
+        <button id="scan-btn" class="btn btn-primary btn-block" type="button">Начать сканирование</button>
+        <div id="status" class="scan-status">Нажмите «Начать», чтобы открыть камеру</div>
+        <p class="hint">Для работы требуется доступ к камере и HTTPS.</p>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const readerEl = document.getElementById('reader');
+        const scanBtn = document.getElementById('scan-btn');
+        const statusEl = document.getElementById('status');
+        const qrForm = document.getElementById('qr-form');
+        const qrCodeInput = document.getElementById('qr-code-input');
+
+        let html5QrCode = null;
+        let isScanning = false;
+
+        function setStatus(message, type = 'info') {
+            statusEl.textContent = message;
+            statusEl.className = 'scan-status ' + type;
+        }
+
+        function onScanSuccess(decodedText) {
+            if (!isScanning) return;
+
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    isScanning = false;
+                    scanBtn.disabled = false;
+                    scanBtn.textContent = 'Сканировать снова';
+                    readerEl.classList.remove('scanning');
+                }).catch(err => console.warn(err));
+            }
+
+            qrCodeInput.value = decodedText.trim();
+            setStatus('QR-код найден. Переходим к регистрации…', 'success');
+            qrForm.submit();
+        }
+
+        function onScanError() {
+            // Ошибки отдельных кадров игнорируем.
+        }
+
+        async function startScanner() {
+            if (isScanning) return;
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setStatus('Ваш браузер не поддерживает доступ к камере.', 'error');
+                return;
+            }
+
+            try {
+                html5QrCode = new Html5Qrcode('reader');
+            } catch (err) {
+                setStatus('Ошибка инициализации: ' + err.message, 'error');
+                return;
+            }
+
+            scanBtn.disabled = true;
+            scanBtn.textContent = 'Запуск…';
+            setStatus('Запрашиваем доступ к камере…', 'info');
+
+            try {
+                await html5QrCode.start(
+                    { facingMode: 'environment' },
+                    { fps: 15, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
+                    onScanSuccess,
+                    onScanError
+                );
+                isScanning = true;
+                scanBtn.disabled = false;
+                scanBtn.textContent = 'Остановить';
+                readerEl.classList.add('scanning');
+                setStatus('Сканирование… наведите камеру на QR-код', 'info');
+            } catch (err) {
+                setStatus('Не удалось запустить камеру: ' + err.message, 'error');
+                scanBtn.disabled = false;
+                scanBtn.textContent = 'Начать сканирование';
+                if (html5QrCode) {
+                    try { await html5QrCode.stop(); } catch (e) {}
+                    try { html5QrCode.clear(); } catch (e) {}
+                    html5QrCode = null;
+                }
+            }
+        }
+
+        async function stopScanner() {
+            if (!isScanning || !html5QrCode) return;
+            try {
+                await html5QrCode.stop();
+                isScanning = false;
+                readerEl.classList.remove('scanning');
+                scanBtn.textContent = 'Начать сканирование';
+                setStatus('Сканирование остановлено', 'info');
+            } catch (err) {
+                console.warn(err);
+            }
+        }
+
+        scanBtn.addEventListener('click', function () {
+            if (isScanning) {
+                stopScanner();
+            } else {
+                startScanner();
+            }
+        });
+
+        window.addEventListener('beforeunload', function () {
+            if (html5QrCode && isScanning) {
+                html5QrCode.stop().catch(() => {});
+            }
+        });
+    });
+</script>
+{% endblock %}

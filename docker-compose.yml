@@ -1,0 +1,40 @@
+services:
+  web:
+    build: .
+    container_name: medsurvey_web
+    expose:
+      - "8000"
+    volumes:
+      - db_data:/app/data
+      - static_volume:/app/staticfiles
+    environment:
+      DB_PATH: /app/data/db.sqlite3
+      DEBUG: "False"
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+    restart: unless-stopped
+    networks:
+      - app_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: medsurvey_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - static_volume:/app/staticfiles:ro
+    depends_on:
+      - web
+    restart: unless-stopped
+    networks:
+      - app_network
+
+networks:
+  app_network:
+
+volumes:
+  db_data:
+  static_volume:

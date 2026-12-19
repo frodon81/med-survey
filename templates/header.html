@@ -1,0 +1,25 @@
+{% load auth_extras %}
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/">
+            <span class="brand-mark" aria-hidden="true">+</span>
+            <span class="brand-text">
+                <strong>MedSurvey</strong>
+                <small>медицинские опросы</small>
+            </span>
+        </a>
+
+        <nav class="nav" aria-label="Основная навигация">
+            {% if request.user|has_group:"Doctors" %}
+                <a href="/doctor">Панель врача</a>
+            {% endif %}
+            {% if user.is_authenticated %}
+                <a href="/test">Опросы</a>
+                <span class="user-chip">{{ user.get_full_name|default:user.username }}</span>
+                <a class="nav-cta" href="/logout">Выйти</a>
+            {% else %}
+                <a class="nav-cta" href="/login">Войти</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Тестирование завершено — MedSurvey{% endblock %}
+
+{% block content %}
+<section class="narrow">
+    <div class="card success-card">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <h1>Спасибо за завершение тестирования!</h1>
+        <p class="muted">Ваши ответы сохранены и доступны врачу в панели.</p>
+        <a class="btn btn-primary" href="/logout">Выйти из учётной записи</a>
+    </div>
+</section>
+{% endblock %}
